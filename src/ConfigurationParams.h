@@ -1,4 +1,4 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #pragma once
 #include <vector>
@@ -39,14 +39,19 @@ namespace iris
 
 	struct PatternDetectionParams
 	{
-		PatternDetectionParams(int minStripes, float darkLuminanceThreshold, float timeThreshold, float areaP)
+		PatternDetectionParams(int minStripes, float darkLuminanceThreshold, float timeThreshold, float areaP,float relevantArea, 
+			float scaleFactor,int minimumScalableW, float lumDiff)
 			: minStripes(minStripes), darkLuminanceThreshold(darkLuminanceThreshold), timeThreshold(timeThreshold),
-			areaProportion(areaP) {};
+			areaProportion(areaP),relevantArea(relevantArea),scaleFactor(scaleFactor),minimumScalableWidht(minimumScalableW), luminanceDifference(lumDiff) {};
 
 		int minStripes; //min number of light and dark pattern stripes
 		float darkLuminanceThreshold; //max luminance of the darker part of a flash/pattern
 		float timeThreshold;
 		float areaProportion; //max size a harmful pattern can occupy
+		float relevantArea; // smaller than fail area but will trigger warning analysis
+		float scaleFactor; //for frame resizing
+		int minimumScalableWidht; // for frame deciding if a frame will be resized 
+		float luminanceDifference; // maximum  constrast between light and dark pattern areas 
 	};
 
 }

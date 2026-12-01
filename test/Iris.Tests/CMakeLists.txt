@@ -1,4 +1,4 @@
-# Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+# Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 project(iris_tests)
 
@@ -14,9 +14,12 @@ set(SOURCE_FILES
    "src/RelativeLuminanceTest.cpp"
    "src/FlashDetectionTests.cpp"
    "src/PatternDetectionTests.cpp" 
+   "src/PatternVideoDetectionTests.cpp"
    "src/VideoAnalysisTests.cpp"
    "src/TransitionTrackerTests.cpp"
+   "src/ResizeVideoAnalysisTests.cpp"
    "src/FrameManagerTests.cpp"
+   "src/PatternDevelopmentTests.cpp"
 )
 
 source_group("Source Files" FILES ${SOURCE_FILES})
@@ -32,7 +35,7 @@ option(ASAN_ENABLED "Build this target with AddressSanitizer" ON)
 
 
 if(ASAN_ENABLED)
-  if(NOT MSVC AND NOT APPLE)
+  if(NOT MSVC)
     target_compile_options(${PROJECT_NAME} PUBLIC -fsanitize=address -fno-omit-frame-pointer)
     target_link_options(${PROJECT_NAME} PUBLIC -fsanitize=address)
     endif()

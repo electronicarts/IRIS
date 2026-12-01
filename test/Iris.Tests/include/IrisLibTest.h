@@ -1,7 +1,8 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #pragma once
 
+#include <filesystem>
 #include <gtest/gtest.h>
 #include <opencv2/core/utils/logger.hpp>
 #include <opencv2/opencv.hpp>
@@ -30,6 +31,10 @@
 #define LOG_DATA_INFO
 
 #endif // !LOG_CORE_DEBUG
+
+// Some test assets (e.g. game footage) are not distributed with the public repository
+#define SKIP_IF_TEST_DATA_MISSING(path) \
+	if (!std::filesystem::exists(path)) { GTEST_SKIP() << "Test data not available: " << (path); }
 
 
 

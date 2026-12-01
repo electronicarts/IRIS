@@ -1,4 +1,4 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #include "TransitionTracker.h"
 #include "IFrameManager.h"

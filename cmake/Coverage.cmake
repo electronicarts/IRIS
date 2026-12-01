@@ -8,9 +8,13 @@ function(AddCoverage target)
   add_custom_target(coverage
     COMMENT "Running coverage for ${target}..."
     COMMAND ${LCOV_PATH} -d . --zerocounters
-    COMMAND $<TARGET_FILE:${target}>
-    COMMAND ${LCOV_PATH} -d . --capture -o coverage.info
-    COMMAND ${LCOV_PATH} -r coverage.info '/usr/include/*' '${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include/*' '${CMAKE_CURRENT_SOURCE_DIR}/*' '/usr/local/include/*'
+    # Skip the full-length video suites: under a coverage-instrumented debug
+    # build they take tens of minutes each and blow past the 1h CI deadline.
+    # They already run in the release `test` job, and the pattern/video code
+    # paths are still exercised by the faster unit tests.
+    COMMAND $<TARGET_FILE:${target}> "--gtest_filter=-PatternVideoDetectionTests.*:VideoAnalysisTests.*"
+    COMMAND ${LCOV_PATH} -d . --capture -o coverage.info --ignore-errors inconsistent,inconsistent,negative 
+    COMMAND ${LCOV_PATH} -r coverage.info '/usr/*/**' '${VCPKG_INSTALLED_DIR}/*/**' '${CMAKE_CURRENT_SOURCE_DIR}/*/**'
                          -o filtered.info
     COMMAND ${GENHTML_PATH} -o coverage filtered.info --legend
     COMMAND rm -rf coverage.info filtered.info

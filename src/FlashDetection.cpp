@@ -1,4 +1,4 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #include "FlashDetection.h"
 #include "iris/Configuration.h"
@@ -53,7 +53,7 @@ namespace iris
 		data.LuminanceAverage = m_luminance->GetFrameMean();
 		data.RedAverage = m_redSaturation->GetFrameMean();
 
-		if (framePos != 0) //check difference between frame(n) and frame (n - 1)
+		if (framePos != m_startFrame) //check difference between frame(n) and frame (n - 1)
 		{
 			frameDifference(framePos, data);
 			m_transitionTracker->EvaluateFrameMoment(data);

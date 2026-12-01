@@ -9,8 +9,7 @@
     {
       "name": "opencv",
       "features": [
-        "ffmpeg",
-        "contrib"
+        "ffmpeg"
       ]
     }
   ],

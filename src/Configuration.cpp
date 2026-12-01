@@ -1,4 +1,4 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #include "iris/Configuration.h"
 #include "iris/Log.h"
@@ -88,7 +88,12 @@ namespace iris
 			minStripes, 
 			darkLumThreshold, 
 			jsonFile.GetParam<float>("PatternDetection", "TimeThreshold"),
-			jsonFile.GetParam<float>("PatternDetection", "AreaProportion"));
+			jsonFile.GetParam<float>("PatternDetection", "AreaProportion"),
+			jsonFile.GetParam<float>("PatternDetection", "MinimumRelevantArea"),
+			jsonFile.GetParam<float>("PatternDetection", "FrameScaleFactor"),
+			jsonFile.GetParam<int>("PatternDetection", "MinimumScalableResolutionWidth"),
+			jsonFile.GetParam<float>("PatternDetection", "LuminanceDifference")
+			);
 	}
 
 	void Configuration::SetSafeArea(float areaProportion)
