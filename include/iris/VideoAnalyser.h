@@ -1,4 +1,4 @@
-﻿//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+﻿//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 /////////////////////////////////////////////////////////////////////////////
 // VideoAnalyser is the main object to with which to run a photosensitivity
@@ -80,17 +80,36 @@ namespace iris
 		void AnalyseFrame(cv::Mat& frame, unsigned int& frameIndex, FrameData& data);
 
 		/// <summary>
+		/// Enables a per-frame pattern-metrics CSV dump for diagnostics.
+		/// Must be called after Init()/RealTimeInit(). No-op if pattern detection is disabled.
+		/// </summary>
+		void EnablePatternMetricsDump(const std::string& path);
+
+		/// <summary>
 		/// Set optimal number of threads depending on the frame resolution
 		/// </summary>
 		void SetOptimalCvThreads(cv::Size size);
 
+		/// <summary>
+		/// Set frame where the video analysis starts
+		/// Should be set before VideoIsOpen method
+		/// </summary>
+		void SetStartFrame(const int& framePos) { m_videoInfo.startFrame = framePos; }
+
+		/// <summary>
+		/// Set frame where the video analysis ends
+		/// Should be set before VideoIsOpen method
+		/// </summary>
+		void SetEndFrame(const int& framePos) { m_videoInfo.endFrame = framePos; }
 		
 		struct VideoInfo
 		{
 			int fps; //video frames per second
-			int frameCount; //number of frames in video
+			int frameCount; //number of frames in video to analyse
 			float duration; //duration in seconds
 			cv::Size frameSize; //video resolution
+			int startFrame = -1;
+			int endFrame = -1;
 		};
 
 		[[nodiscard]] inline VideoInfo GetVideoInfo() const { return m_videoInfo; }
@@ -106,6 +125,11 @@ namespace iris
 		/// <param name="sourceVideo">Video file path</param>
 		/// <returns>frames per second in video</returns>
 		int GetVideoFps(const char* sourceVideo);
+
+		/// <summary>
+		/// Checks and sets the video info start and end frames within the video length bounds
+		/// </summary>
+		void SetVideoFrameRange();
 
 		void SerializeResults(const Result& result, const FrameDataJson& lineGraphData, const FrameDataJson& nonPassData);
 

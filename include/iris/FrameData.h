@@ -1,4 +1,4 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #pragma once
 #include <string>
@@ -59,6 +59,7 @@ namespace iris
 				+ ',' + std::to_string((int)redFrameResult)
 				+ ',' + patternArea
 				+ ',' + std::to_string(patternDetectedLines)
+				+ ',' + std::to_string(patternLumDiff)
 				+ ',' + std::to_string((int)patternFrameResult) + '\0';
 			return csvOutput;
 		}
@@ -84,6 +85,7 @@ namespace iris
 				"RedFrameResult",
 				"PatternArea",
 				"PatternDetectedLines",
+				"PatternLumDiff",
 				"PatternFrameResult"
 			};
 
@@ -132,6 +134,7 @@ namespace iris
 		FlashResult redFrameResult = FlashResult::Pass;
 		std::string  patternArea = "0.00%";
 		int patternDetectedLines = 0;
+		float patternLumDiff = 0.0f;
 		PatternResult patternFrameResult = PatternResult::Pass;
 		unsigned long TimeStampVal = 0;
 	};

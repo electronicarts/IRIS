@@ -1,4 +1,4 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #pragma once
 #include <vector>
@@ -48,6 +48,8 @@ namespace iris
 		float VideoLen = 0;
         unsigned int AnalysisTime = 0;
         unsigned int TotalFrame = 0;
+        unsigned int FrameStart = 0;
+        unsigned int FrameEnd = 0;
         AnalysisResult OverallResult = AnalysisResult::Pass;
         std::vector<AnalysisResult> Results;
         //total amount of frames that were counted that belonged to each incident type

@@ -1,11 +1,10 @@
-//Copyright (C) 2023 Electronic Arts, Inc.  All rights reserved.
+//Copyright (C) 2023-2026 Electronic Arts, Inc.  All rights reserved.
 
 #include "iris/VideoAnalyser.h"
 #include "iris/Configuration.h"
 #include <opencv2/core.hpp>
 #include <opencv2/videoio.hpp>
 #include <opencv2/core/utils/logger.hpp>
-#include <iostream>
 #include "IrisFrame.h"
 #include "FlashDetection.h"
 #include "PatternDetection.h"
@@ -81,6 +80,13 @@ namespace iris
 		}
 
 		m_frameDataPath = m_configuration->GetResultsPath() + videoFileName + "/framedata.csv";
+
+		// Provide pattern detector with the per-video results folder so it can
+		// store debug images for detected patterns.
+		if (m_patternDetection != nullptr) {
+			std::string perVideoResults = m_configuration->GetResultsPath() + videoFileName + "/";
+			m_patternDetection->SetResultsPath(perVideoResults);
+		}
 		Log::SetDataLoggerFile(m_frameDataPath.c_str());
 
 		if (flagJson)
@@ -145,6 +151,12 @@ namespace iris
 			delete m_frameManager; m_frameManager = nullptr;
 		}
 		m_photosensitivityDetector.clear();
+
+		// Reset frame range so the next video in a batch run gets clean defaults.
+		// This must happen after analysis (not before Init) so that values set
+		// via SetStartFrame / SetEndFrame before Init are still honoured.
+		m_videoInfo.startFrame = -1;
+		m_videoInfo.endFrame = -1;
 	}
 
 	void VideoAnalyser::AnalyseVideo(bool flagJson, const char* sourceVideo)
@@ -157,10 +169,22 @@ namespace iris
 			Init(videoPath, flagJson);
 			SetOptimalCvThreads(m_videoInfo.frameSize);
 			cv::Mat frame;
-			video.read(frame);
 
-			unsigned int numFrames = 0;
+			unsigned int numFrames = m_videoInfo.startFrame;
 			unsigned int lastPercentage = 0;
+
+			while (frame.empty())
+			{
+				video.read(frame);
+				numFrames++;
+			}
+
+			if (numFrames == m_videoInfo.endFrame)
+			{
+				LOG_CORE_CRITICAL("Current frame equals end frame, video unsupported or corrupted");
+				return;
+			}
+			m_flashDetection->setStartFrame(numFrames); //set frame start in case of skipped frames
 
 			LOG_DATA_INFO(FrameData().CsvColumns());
 			LOG_CORE_INFO("Video analysis started");
@@ -176,7 +200,7 @@ namespace iris
 				nonPassData.reserve(m_videoInfo.frameCount * 0.25); //reserve at least one quarter of frames
 			}
 
-			while (!frame.empty())
+			while (!frame.empty() && numFrames < m_videoInfo.endFrame)
 			{
 				FrameData data(numFrames + 1, 1000.0 * (double)numFrames / m_videoInfo.fps);
 				if (m_configuration->FrameResizeEnabled())
@@ -233,6 +257,8 @@ namespace iris
 				result.VideoLen = m_videoInfo.duration * 1000;
 				result.AnalysisTime = elapsedTime;
 				result.TotalFrame = m_videoInfo.frameCount;
+				result.FrameStart = m_videoInfo.startFrame;
+				result.FrameEnd = m_videoInfo.endFrame;
 				SerializeResults(result, lineGraphData, nonPassData);
 			}
 
@@ -255,6 +281,14 @@ namespace iris
 		}
 
 		irisFrame.Release();
+	}
+
+	void VideoAnalyser::EnablePatternMetricsDump(const std::string& path)
+	{
+		if (m_patternDetection != nullptr)
+		{
+			m_patternDetection->EnableMetricsDump(path);
+		}
 	}
 
 	void VideoAnalyser::SetOptimalCvThreads(cv::Size size)
@@ -290,13 +324,17 @@ namespace iris
 			m_videoInfo.fps = GetVideoFps(sourceVideo);
 			if (m_videoInfo.fps == -1)
 			{
-				LOG_CORE_ERROR("Video FPS extraction with FFmpeg failed, attempting with OpenCV");
+				LOG_CORE_ERROR("Video FPS extraction with FFmpeg failed, retrying with OpenCV");
 				m_videoInfo.fps = video.get(cv::CAP_PROP_FPS);
 			}
 
 			m_videoInfo.frameCount = video.get(cv::CAP_PROP_FRAME_COUNT);
 			m_videoInfo.frameSize = cv::Size(video.get(cv::CAP_PROP_FRAME_WIDTH), video.get(cv::CAP_PROP_FRAME_HEIGHT));
 			m_videoInfo.duration = m_videoInfo.frameCount / (float)m_videoInfo.fps;
+
+			SetVideoFrameRange();
+			video.set(cv::CAP_PROP_POS_FRAMES, m_videoInfo.startFrame);
+			m_videoInfo.frameCount = m_videoInfo.endFrame - m_videoInfo.startFrame; //update frame count as range can be different from video length
 
 			LOG_CORE_INFO("Video: {0} opened successful", sourceVideo);
 			LOG_CORE_INFO("Video FPS: {}", m_videoInfo.fps);
@@ -309,6 +347,29 @@ namespace iris
 		LOG_CORE_ERROR("Video: {0} could not be opened\nInformation is missing or corrupt", sourceVideo);
 		throw std::runtime_error("Video: "+ std::string(sourceVideo) +"could not be opened\nInformation is missing or corrupt");
 		return false;
+	}
+
+	void VideoAnalyser::SetVideoFrameRange()
+	{
+		if (m_videoInfo.startFrame == -1)
+		{
+			m_videoInfo.startFrame = 0;
+		}
+		else if (m_videoInfo.startFrame >= m_videoInfo.frameCount)
+		{
+			LOG_CORE_ERROR("Start frame is greater than the total number of frames in video");
+			throw std::invalid_argument("Start frame is greater than the total number of frames in video");
+		}
+
+		if (m_videoInfo.endFrame == -1)
+		{
+			m_videoInfo.endFrame = m_videoInfo.frameCount;
+		}
+		else if (m_videoInfo.endFrame >= m_videoInfo.frameCount)
+		{
+			LOG_CORE_ERROR("End frame is greater than the total number of frames in video");
+			throw std::invalid_argument("End frame is greater than the total number of frames in video");
+		}
 	}
 
 	void VideoAnalyser::UpdateProgress(unsigned int& numFrames, const unsigned long& totalFrames, unsigned int& lastPercentage)
@@ -376,6 +437,8 @@ namespace iris
 		resultJson.SetParam("TotalFrame", result.TotalFrame);
 		resultJson.SetParam("AnalyzeTime", msToTimeSpan(result.AnalysisTime));
 		resultJson.SetParam("VideoLen", msToTimeSpan(result.VideoLen));
+		resultJson.SetParam("FrameStart", result.FrameStart);
+		resultJson.SetParam("FrameEnd", result.FrameEnd);
 		resultJson.SetParam("OverallResult", result.OverallResult);
 		resultJson.SetParam("Results", result.Results);
 		resultJson.SetParam("TotalLuminanceIncidents", result.totalLuminanceIncidents);
