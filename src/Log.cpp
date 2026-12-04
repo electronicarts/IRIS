@@ -20,7 +20,7 @@ namespace iris
 			//Init Data Logger
 			if (dataFile != nullptr) //can be set by video
 			{
-				auto dataFileSink = RotatingFileSink(RotatingFileSinkParams(dataFile));
+				auto dataFileSink = BasicFileSink(dataFile);
 				m_DataLogger = std::make_shared<spdlog::logger>("DataLogger", dataFileSink);
 			}
 			else
@@ -38,7 +38,19 @@ namespace iris
 	}
 
 	void Log::SetDataLoggerFile(const char* fileName)
-	{
-		SetLoggerFile(m_DataLogger, RotatingFileSinkParams(fileName), "%v");
-	}
+{
+    if (m_DataLogger == nullptr)
+    {
+        return;
+    }
+
+    if (!m_DataLogger->sinks().empty())
+    {
+        m_DataLogger->sinks().pop_back();
+    }
+
+    auto sink = BasicFileSink(fileName);
+    sink->set_pattern("%v");
+    m_DataLogger->sinks().push_back(sink);
+}
 }

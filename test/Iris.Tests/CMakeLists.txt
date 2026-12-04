@@ -20,6 +20,7 @@ set(SOURCE_FILES
    "src/ResizeVideoAnalysisTests.cpp"
    "src/FrameManagerTests.cpp"
    "src/PatternDevelopmentTests.cpp"
+   "src/LogTests.cpp"
 )
 
 source_group("Source Files" FILES ${SOURCE_FILES})
