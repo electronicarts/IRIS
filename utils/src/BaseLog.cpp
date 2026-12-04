@@ -56,6 +56,6 @@ namespace EA::EACC::Utils
 
 	std::shared_ptr<spdlog::sinks::basic_file_sink_mt> BaseLog::BasicFileSink(const char* fileName)
 	{
-		return std::make_shared<spdlog::sinks::basic_file_sink_mt>(fileName);
+		return std::make_shared<spdlog::sinks::basic_file_sink_mt>(fileName, false);
 	}
 }
