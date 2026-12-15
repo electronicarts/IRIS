@@ -156,7 +156,7 @@ PatternDetection::detectPattern(const IrisFrame &irisFrame,
   PROFILING_IN("PREPARE_FRAME");
   cv::Mat luminance, iftThresh;
   // Best interpolation to avoid aliasing
-  cv::resize(*irisFrame.luminanceFrame, luminance, scaleSize, cv::INTER_AREA);
+  cv::resize(*irisFrame.luminanceFrame, luminance, scaleSize, 0, 0, cv::INTER_AREA);
   PROFILING_OUT("PREPARE_FRAME");
 
   float patternArea = 0.0f;
@@ -187,7 +187,7 @@ PatternDetection::detectPattern(const IrisFrame &irisFrame,
         irisFrame.originalFrame != nullptr) {
       PROFILING_IN("COLOR_CHANNEL_COMPONENTS");
       cv::Mat scaledBgr;
-      cv::resize(*irisFrame.originalFrame, scaledBgr, scaleSize, cv::INTER_AREA);
+      cv::resize(*irisFrame.originalFrame, scaledBgr, scaleSize, 0, 0, cv::INTER_AREA);
 
       // Check if the image is actually colorful by measuring saturation variance
       cv::Mat hsv;
