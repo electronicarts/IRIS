@@ -173,16 +173,14 @@ namespace iris
 			unsigned int numFrames = m_videoInfo.startFrame;
 			unsigned int lastPercentage = 0;
 
-			while (frame.empty())
+			while (!video.read(frame)) //skip frames that cannot be decoded
 			{
-				video.read(frame);
 				numFrames++;
-			}
-
-			if (numFrames == m_videoInfo.endFrame)
-			{
-				LOG_CORE_CRITICAL("Current frame equals end frame, video unsupported or corrupted");
-				return;
+				if (numFrames >= m_videoInfo.endFrame)
+				{
+					LOG_CORE_CRITICAL("No frame could be decoded in the given range, video unsupported or corrupted");
+					return;
+				}
 			}
 			m_flashDetection->setStartFrame(numFrames); //set frame start in case of skipped frames
 
