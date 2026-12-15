@@ -696,10 +696,9 @@ int PatternDetection::getPatternComponents(cv::Mat luminanceFrame,
   auto tipo1 = luminanceFrame.type();
   auto tipo2 = patternMask.type();
   patternMask8UC = patternMask.clone() * COLORSPACE_MAX_COLORS;
-  // highest allowed detail for otsu is 16UC1
-  patternMask = patternMask * COLORSPACE_MAX_COLORS;
-  cv::normalize(patternMask, patternMask, 0, BIT16_MAX, cv::NORM_MINMAX,
-                CV_16UC1);
+  // highest allowed detail for otsu is 16UC1. Scale the 0/1 mask directly:
+  // NORM_MINMAX would map a mask that covers the whole frame to all zeros.
+  patternMask.convertTo(patternMask, CV_16UC1, BIT16_MAX);
 
   // Masking our roi.
 
